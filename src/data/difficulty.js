@@ -127,6 +127,7 @@ export const VARIANT_D = {
   'sub-neg-mult:product': 5.4, 'sub-neg-mult:brackets': 5.6, 'sub-neg-mult:with-add': 5.8,
   'sub-neg-squares:negative-squared': 6.2, 'sub-neg-squares:minus-trap': 6.8,
   'sub-cubes:positive': 5.6, 'sub-cubes:negative': 6.6,
+  'sub-coef-powers:squares': 6.4, 'sub-coef-powers:cubes': 7,
   'sub-mixed:sum-diff': 6.5, 'sub-mixed:brackets-squared': 7, 'sub-mixed:longer': 7.5, 'sub-mixed:single': 7.8,
   'sub-frac-values:decimals': 5.8, 'sub-frac-values:fractions': 6,
   'sub-roots:simple': 6.4, 'sub-roots:pythag-sum': 7.2, 'sub-roots:pythag-diff': 7.6,

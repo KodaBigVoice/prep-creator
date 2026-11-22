@@ -52,7 +52,7 @@ const vstr = (f) => (f.isInt ? String(f.n) : `${f.n}/${f.d}`);
 function genExpr(r, cfg) {
   const L = r.pick(LETTERS), dec = cfg.vals === 'decs', n = cfg.n ?? 3, mode = dec ? 'dec' : cfg.vals === 'fracs' ? 'frac' : false;
   return r.until(() => {
-    const src = cfg.sets ? r.pick(cfg.sets) : r.sample(cfg.bank, n);
+    const src = cfg.make ? cfg.make(r) : cfg.sets ? r.pick(cfg.sets) : r.sample(cfg.bank, n);
     const used = ABC.filter((l) => src.some((e) => e.includes(l)));
     const vals = pickVals(r, cfg, used);
     if (!vals) return null;
@@ -70,6 +70,8 @@ function genExpr(r, cfg) {
     }
     if (new Set(rows.map((x) => x.val.toString())).size < rows.length) return null;
     if (cfg.neg && src.filter((e) => used.some((l) => vals[l].isNeg && e.includes(l))).length < Math.min(2, src.length)) return null;
+    // a negative letter must actually be squared or cubed somewhere (that is what these questions test)
+    if (cfg.negPow && !src.some((e) => used.some((l) => vals[l].isNeg && e.includes(`${l}^`)))) return null;
     A.setDec(mode);
     try {
       const given = listAnd(used.map((l) => `{{${L[ABC.indexOf(l)]} = ${fmtV(vals[l], dec)}}}`));
@@ -371,4 +373,38 @@ const T21 = {
   },
 };
 
-export const subTypes = [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21];
+// ---------- coefficients times squares and cubes, with negative values ---------------------------------------------
+// Three expressions that use a, b and c between them, e.g. 3c² − 2b, a³ + b² − 5c, 2b² − 3c². Each template gets its own letters.
+const sg = (r) => r.pick(['+', '-']);
+const SQUARES = [
+  (r, x, y) => `${r.int(2, 5)}${x}^2${sg(r)}${r.int(2, 5)}${y}`,                                  // 3c² − 2b
+  (r, x, y) => `${r.int(2, 5)}${x}^2${sg(r)}${r.int(2, 5)}${y}^2`,                                // 2b² − 3c²
+  (r, x, y) => `${r.int(2, 6)}${y}${sg(r)}${r.int(2, 5)}${x}^2`,                                  // 5b − 2a²
+  (r, x, y, z) => `${x}^2${sg(r)}${r.int(2, 4)}${y}^2${sg(r)}${z}`,                               // a² − 3b² + c
+  (r, x, y, z) => `${r.int(2, 4)}${x}^2${sg(r)}${y}${sg(r)}${r.int(2, 5)}${z}`,                   // 4a² + b − 2c
+  (r, x, y) => `${r.int(3, 5)}${x}^2${sg(r)}${r.int(1, 3) === 1 ? '' : r.int(2, 4)}${y}^2`,        // 5a² − b²
+];
+const CUBES = [
+  (r, x, y, z) => `${x}^3${sg(r)}${y}^2${sg(r)}${r.int(2, 5)}${z}`,                               // a³ + b² − 5c
+  (r, x, y) => `${r.int(2, 3)}${x}^3${sg(r)}${r.int(2, 4)}${y}^2`,                                // 2a³ − 3b²
+  (r, x, y) => `${r.int(2, 4)}${y}^2${sg(r)}${x}^3`,                                              // 3b² + a³
+  (r, x, y) => `${x}^3${sg(r)}${r.int(2, 6)}${y}`,                                                // a³ − 4b
+  (r, x, y, z) => `${r.int(2, 4)}${x}^2${sg(r)}${y}^3${sg(r)}${z}`,                               // 3a² + b³ − c
+  (r, x, y) => `${r.int(2, 3)}${x}^3${sg(r)}${r.int(2, 5)}${y}`,                                  // 2a³ − 5b
+];
+function makePowers(templates) {
+  return (r) => {
+    for (let i = 0; i < 200; i++) {
+      const rows = r.sample(templates, 3).map((t) => t(r, ...r.shuffle(['a', 'b', 'c'])));
+      const used = new Set(rows.join('').match(/[abc]/g));
+      if (used.size === 3 && new Set(rows).size === 3) return rows;
+    }
+    throw new Error('could not build a set of expressions');
+  };
+}
+const T22 = X('sub-coef-powers', 'SB22', 'Powers with coefficients and negative values', ['Additional'], 'substitute negative values a = -3 b = -5 c = 2 evaluate 3c^2 - 2b a^3 + b^2 - 5c 2b^2 coefficient times squared cubed', [
+  ['squares', 'a number times a square:  3c² − 2b, 2b² − 3c²', { make: makePowers(SQUARES), lo: 2, hi: 6, neg: 'some', negPow: true, max: 400 }],
+  ['cubes', 'squares and cubes together:  a³ + b² − 5c, 2a³ − 3b²', { make: makePowers(CUBES), lo: 2, hi: 5, neg: 'some', negPow: true, max: 600 }],
+]);
+
+export const subTypes = [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21, T22];

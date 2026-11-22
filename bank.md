@@ -1,6 +1,6 @@
 # PMU question bank
 
-Every question option in PMU (Prep Maths Universe), grouped by topic and listed from easiest to hardest. **602 options in 28 topics.** This file is generated from the code, so it is always current.
+Every question option in PMU (Prep Maths Universe), grouped by topic and listed from easiest to hardest. **604 options in 28 topics.** This file is generated from the code, so it is always current.
 
 To use an option in an import file, write its **key** exactly as shown: `{ "pick": "pct-buildup:fives" }`. PMU then makes a fresh question with fresh numbers and a checked answer.
 
@@ -375,11 +375,11 @@ To use an option in an import file, write its **key** exactly as shown: `{ "pick
 
 | key | option | levels | d | calc | parts | example |
 |---|---|---|---|---|---|---|
-| `hcf-lcm:hcf` | HCF and LCM › HCF of two numbers | CA | 3 |  | 1 | Find the highest common factor (HCF) of 5… |
-| `hcf-lcm:lcm` | HCF and LCM › LCM of two numbers | CA | 3.5 |  | 1 | Find the lowest common multiple (LCM) of … |
-| `hcf-lcm:both` | HCF and LCM › HCF and LCM of two numbers (two parts) | CA | 4 |  | 2 | Two numbers are 54 and 45. Find the highe… |
-| `hcf-lcm:hcf-big` | HCF and LCM › HCF of two larger numbers | CA | 5 |  | 1 | Find the highest common factor (HCF) of 5… |
-| `hcf-lcm:lcm-big` | HCF and LCM › LCM of two larger numbers | CA | 5.5 |  | 1 | Find the lowest common multiple (LCM) of … |
+| `hcf-lcm:hcf` | HCF and LCM › HCF in context: equal groups, equal pieces | CA | 3 |  | 1 | Aisha is making identical bracelets. Aish… |
+| `hcf-lcm:lcm` | HCF and LCM › LCM in context: happening together again | CA | 3.5 |  | 1 | Two bus routes start from the same bus st… |
+| `hcf-lcm:both` | HCF and LCM › HCF and LCM of one rectangle (two parts) | CA | 4 |  | 2 | A builder has rectangular paving slabs th… |
+| `hcf-lcm:hcf-big` | HCF and LCM › HCF in context, larger numbers | CA | 5 |  | 1 | Ben is making identical bracelets. Ben ha… |
+| `hcf-lcm:lcm-big` | HCF and LCM › LCM in context, larger numbers | CA | 5.5 |  | 1 | Two bus routes start from the same bus st… |
 
 ## Indices
 
@@ -719,11 +719,13 @@ To use an option in an import file, write its **key** exactly as shown: `{ "pick
 | `sub-neg-squares:negative-squared` | Negative values: squares › squaring a negative: a², 2a², a² − b | A | 6.2 |  | 3 | Given that a = -5 and b = 3, evaluate: a^… |
 | `sub-table:quadratic` | Table of values › a quadratic rule: y = x² − 2x | A | 6.2 |  | 1 | Complete the table of values for y = x^{2… |
 | `sub-roots:simple` | Square roots › the root of a value: √a + 3, 2√b | A | 6.4 |  | 3 | Given that a = 100 and b = 64, evaluate: … |
+| `sub-coef-powers:squares` | Powers with coefficients and negative values › a number times a square: 3c² − 2b, 2b² − 3c² | A | 6.4 |  | 3 | Given that a = -4, b = 2 and c = 5, evalu… |
 | `sub-mixed:sum-diff` | Mixed powers and brackets › squares and cubes of two letters: a² − b² | AX | 6.5 |  | 3 | Given that a = -2, b = -3 and c = 4, eval… |
 | `sub-formula:physics` | Using a formula › physics formulas: v = u + at, s = ut + ½at² | CA | 6.5 |  | 3 | Use the formula v = u + at. Work out the … |
 | `sub-cubes:negative` | Cubes › a negative value: a³, b − a³ | A | 6.6 |  | 3 | Given that a = -3 and b = 4, evaluate: -a… |
 | `sub-neg-squares:minus-trap` | Negative values: squares › the minus sign in front: −a², 10 − a² | A | 6.8 |  | 3 | Given that a = -4 and b = 3, evaluate: 5 … |
 | `sub-mixed:brackets-squared` | Mixed powers and brackets › a bracket squared: (a − b)² + c | AX | 7 |  | 3 | Given that a = -3, b = 4 and c = 2, evalu… |
+| `sub-coef-powers:cubes` | Powers with coefficients and negative values › squares and cubes together: a³ + b² − 5c, 2a³ − 3b² | A | 7 |  | 3 | Given that a = -3, b = -4 and c = 2, eval… |
 | `sub-roots:pythag-sum` | Square roots › a root of a sum of squares: √(a² + b²) | X | 7.2 |  | 3 | Given that a = 8, b = 6 and c = 3, evalua… |
 | `sub-compare:smallest` | Which is the largest or smallest › which has the smallest value (a is negative) | A | 7.2 |  | 1 | Given that a = -2, which of a - 5, -a and… |
 | `sub-mixed:longer` | Mixed powers and brackets › longer expressions: 2a²b − 5c | AX | 7.5 |  | 3 | Given that a = 2, b = -4 and c = -1, eval… |
