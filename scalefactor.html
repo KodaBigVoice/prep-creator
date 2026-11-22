@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScaleFactor | PMU</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm classroom board tool, same family as TopHeavy and BarModel.
+IDEA: squared paper on the board with a shape you can stretch like a PowerPoint picture.
+PICTURE: the grid itself, as large as possible; the image in blue over a faint dashed original.
+COLOUR and TYPE: TopHeavy palette (ink, blue accent, signal red for the centre and rays), Lexend.
+LAYOUT: header of switches, narrow control panel on the left, grid fills the rest.
+*/
+:root{
+  --bg:#E9EFF5; --surface:#FFFFFF; --ink:#1C2B3A; --muted:#5E6C7B; --line:#CCD6E0; --tint:#F2F6FA;
+  --accent:#2F6FB5; --accent-ink:#FFFFFF; --knob:#FFFFFF; --signal:#E4572E;
+  --grid:#DDE5ED; --axis:#5E6C7B;
+  --img:#2F7FD0; --img-fill:rgba(47,127,208,.24);
+  --obj:#7A8796; --obj-fill:rgba(122,135,150,.10);
+  --b:#1E9E73; --b-fill:rgba(30,158,115,.22);
+  --font:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111A24; --surface:#1A2633; --ink:#E7EDF3; --muted:#9AA8B6; --line:#2F3E4E; --tint:#15202B;
+    --accent:#5C9BE0; --accent-ink:#0E1822; --knob:#E7EDF3;
+    --grid:#25344360; --axis:#9AA8B6; --grid:#263546;
+    --img:#5C9BE0; --img-fill:rgba(92,155,224,.26); --obj:#8D9BAA; --obj-fill:rgba(141,155,170,.10);
+    --b:#3CC08F; --b-fill:rgba(60,192,143,.22);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111A24; --surface:#1A2633; --ink:#E7EDF3; --muted:#9AA8B6; --line:#2F3E4E; --tint:#15202B;
+  --accent:#5C9BE0; --accent-ink:#0E1822; --knob:#E7EDF3;
+  --grid:#263546; --axis:#9AA8B6;
+  --img:#5C9BE0; --img-fill:rgba(92,155,224,.26); --obj:#8D9BAA; --obj-fill:rgba(141,155,170,.10);
+  --b:#3CC08F; --b-fill:rgba(60,192,143,.22);
+}
+html{height:100%}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+*,*::before,*::after{box-sizing:border-box}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.app{height:100%;display:flex;flex-direction:column;padding:14px 18px;gap:14px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:21px;font-weight:600;margin:0 auto 0 4px;letter-spacing:-0.01em}
+.home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--muted);font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px 5px 6px}
+.home:hover{color:var(--ink);border-color:var(--accent)}
+.home img{height:26px;width:auto;display:block;background:#fff;border-radius:999px;padding:2px 6px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;background:transparent;font-size:15px;padding:8px 16px;border-radius:999px;color:var(--muted);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.tog{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 15px 7px 8px;font-size:15px;font-weight:500}
+.tog .sw{width:40px;height:24px;flex:none;border-radius:999px;background:var(--line);position:relative;transition:background .2s}
+.tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--knob);transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tog[aria-pressed="true"] .sw{background:var(--accent)}
+.tog[aria-pressed="true"] .sw::after{transform:translateX(16px)}
+.tog:disabled{opacity:.4;cursor:default}
+.tog[hidden]{display:none}
+.plain{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:500}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(270px,320px) minmax(0,1fr);gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec[hidden]{display:none}
+.lab{font-size:13px;font-weight:500;color:var(--muted)}
+.sep{border-top:1px solid var(--line)}
+
+.sf{display:flex;align-items:center;justify-content:center;min-height:clamp(96px,11vw,150px);font-size:clamp(58px,6.2vw,104px);font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sf .frac{font-size:.62em}
+.sf.live{color:var(--muted)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.04;vertical-align:middle}
+.fb{align-self:stretch;height:max(3px,.08em);background:currentColor;border-radius:2px;margin:.08em -.08em}
+.neg{margin-right:.06em}
+.says{font-size:15px;color:var(--muted);text-align:center;min-height:1.5em;margin-top:-4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sfin{display:flex;gap:8px}
+.sfin input{flex:1;min-width:0;font-size:20px;font-weight:500;padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.sfin input.bad{border-color:var(--signal)}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:11px 16px;font-size:16px;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.btn2{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 14px;font-size:15px;font-weight:500}
+.btn2:hover:not(:disabled){border-color:var(--accent)}
+.btn2:disabled{opacity:.4;cursor:default}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 0;min-width:52px;font-size:16px;font-weight:600}
+.chip:hover{border-color:var(--accent)}
+.err{font-size:13.5px;color:var(--signal);min-height:0}
+.err:empty{display:none}
+.info{font-size:15px}
+.info b{font-weight:600}
+.count{font-size:14px;color:var(--muted);margin-left:auto}
+.q{font-size:18px;font-weight:500;line-height:1.4}
+.q b{font-weight:600}
+.ans{display:flex;flex-direction:column;gap:10px;background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ansrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--muted)}
+.ansrow b{font-size:26px;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
+.ansrow b .frac{font-size:.75em}
+.ansrow b.word{font-size:20px}
+.blank{display:inline-block;width:78px;height:40px;border:3px dashed var(--line);border-radius:10px}
+.pop{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.opts .tog{font-size:14px;padding:5px 13px 5px 6px;align-self:flex-start}
+.opts .seg button{font-size:14px;padding:6px 14px}
+.keys{font-size:13px;color:var(--muted);line-height:1.6}
+.keys b{color:var(--ink);font-weight:600}
+
+.stage-wrap{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-height:340px;touch-action:none}
+#svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;touch-action:none}
+.hint{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:center;pointer-events:none}
+.hint span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:15px;color:var(--muted);box-shadow:0 4px 14px -8px rgba(20,40,70,.35)}
+.hint[hidden]{display:none}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:20px;font-weight:500;display:grid;place-items:center;padding:0}
+.zoom button.wide{width:auto;padding:0 14px;font-size:14px}
+
+/* svg */
+.grid{stroke:var(--grid);stroke-width:1;fill:none;shape-rendering:crispEdges}
+.axis{stroke:var(--axis);stroke-width:2;fill:none}
+.tick{font-size:12.5px;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;font-family:var(--font)}
+.axl{font-size:16px;font-style:italic;font-weight:500;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;font-family:var(--font)}
+.img{fill:var(--img-fill);stroke:var(--img);stroke-width:3;stroke-linejoin:round}
+.obj{fill:var(--obj-fill);stroke:var(--obj);stroke-width:2;stroke-dasharray:7 6;stroke-linejoin:round}
+.shA{fill:var(--img-fill);stroke:var(--img);stroke-width:3;stroke-linejoin:round}
+.shB{fill:var(--b-fill);stroke:var(--b);stroke-width:3;stroke-linejoin:round}
+.vtx{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.vlab{font-size:16px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round;font-family:var(--font)}
+.vlab.i{fill:var(--img)}
+.slab{font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round;font-family:var(--font)}
+.ray{stroke:var(--signal);stroke-width:2.2;stroke-linecap:round;fill:none}
+.ray.grow{stroke-dasharray:var(--len) var(--len);stroke-dashoffset:var(--len);animation:rayGrow .65s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes rayGrow{to{stroke-dashoffset:0}}
+.pin-halo{fill:var(--signal);opacity:.16}
+.pin-x{stroke:var(--signal);stroke-width:2.5;stroke-linecap:round}
+.pin-dot{fill:var(--signal)}
+.pin.pop{transform-box:fill-box;transform-origin:center;animation:pinPop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pinPop{from{transform:scale(0)}to{transform:scale(1)}}
+.box{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 4}
+.hdl{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.tag rect{fill:var(--ink)}
+.tag text{fill:var(--surface);font-size:15px;font-weight:600;font-family:var(--font)}
+.dline{stroke:var(--img);stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.dprev{stroke:var(--img);stroke-width:2;stroke-dasharray:6 6;fill:none}
+.ddot{fill:var(--img)}
+.dfirst{fill:none;stroke:var(--img);stroke-width:2.5}
+.dhover{fill:var(--surface);stroke:var(--img);stroke-width:2}
+
+/* touch mode: bigger targets everywhere */
+body.touch .tog{padding:10px 18px 10px 10px;font-size:16px}
+body.touch .seg button{padding:11px 18px}
+body.touch .btn,body.touch .btn2{padding:14px 18px;font-size:17px}
+body.touch .chip{padding:11px 0;min-width:62px;font-size:18px}
+body.touch .zoom button{width:52px;height:52px}
+body.touch .zoom button.wide{width:auto}
+
+@media (max-width:900px){
+  html,body{height:auto}
+  .app{height:auto}
+  main{grid-template-columns:1fr}
+  .stage-wrap{min-height:64vh;order:-1}
+  h1{width:100%}
+}
+@media (prefers-reduced-motion: reduce){
+  .ray.grow{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
+  .pop,.pin.pop{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a class="home" href="./" title="Back to the PMU home page"><img src="logo.svg" alt="PMU"><span>Home</span></a>
+    <h1>ScaleFactor</h1>
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="modeE" aria-pressed="true" title="Key: 1">Enlarge</button>
+      <button id="modeD" aria-pressed="false" title="Key: 2">Describe</button>
+    </div>
+    <button class="tog" id="togCentre" aria-pressed="false" title="Key: C"><span class="sw"></span>Centre</button>
+    <button class="tog" id="togRays" aria-pressed="false" title="Key: R shows the next ray"><span class="sw"></span>Rays</button>
+    <button class="tog" id="togAxes" aria-pressed="false" title="Key: X"><span class="sw"></span>Axes</button>
+    <button class="tog" id="togLabels" aria-pressed="false" title="Key: L"><span class="sw"></span>Labels</button>
+    <button class="plain" id="fsBtn" hidden>Full screen</button>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="Controls">
+
+      <!-- enlarge mode -->
+      <div class="sec" id="secSF">
+        <span class="lab">Scale factor</span>
+        <div class="sf" id="sfOut" aria-live="polite">1</div>
+        <div class="says" id="says"></div>
+        <div class="sfin">
+          <input id="sfIn" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 2 or 1/2" aria-label="Type a scale factor">
+          <button class="btn" id="sfGo">Enlarge</button>
+        </div>
+        <div class="err" id="sfErr"></div>
+        <div class="row" id="chips"></div>
+      </div>
+
+      <div class="sec" id="secDraw" hidden>
+        <span class="lab">Drawing a new shape</span>
+        <div class="info" id="drawInfo"></div>
+        <div class="row">
+          <button class="btn" id="drawDone">Finish</button>
+          <button class="btn2" id="drawBack">Remove last</button>
+          <button class="btn2" id="drawCancel">Cancel</button>
+        </div>
+      </div>
+
+      <div class="sec" id="secRays" hidden>
+        <div class="row"><span class="lab">Rays</span><span class="count" id="rayCount"></span></div>
+        <div class="row">
+          <button class="btn2" id="rayNext">Next ray</button>
+          <button class="btn2" id="rayAll">All</button>
+          <button class="btn2" id="rayHide">Hide</button>
+        </div>
+      </div>
+
+      <div class="sec" id="secShape">
+        <span class="lab">Shape</span>
+        <div class="row">
+          <button class="btn2" id="newShape" title="Key: N">New shape</button>
+          <button class="btn2" id="resetSize">Reset size</button>
+          <button class="btn2" id="undoBtn" title="Ctrl + Z">Undo</button>
+        </div>
+        <div class="info" id="centreInfo" hidden></div>
+      </div>
+
+      <!-- describe mode -->
+      <div class="sec" id="secQ" hidden>
+        <div class="q">Describe fully the single transformation that maps shape <b style="color:var(--img)">A</b> onto shape <b style="color:var(--b)">B</b>.</div>
+        <div class="row">
+          <button class="btn" id="newQ" title="Key: N">New question</button>
+          <button class="btn2" id="swapQ">Swap A and B</button>
+        </div>
+        <button class="btn2" id="useMine" style="align-self:flex-start">Use my enlargement</button>
+        <div class="err" id="qErr"></div>
+      </div>
+
+      <div class="sec" id="secAns" hidden>
+        <div class="ans" id="ansBox" aria-live="polite"></div>
+        <button class="btn" id="revealBtn" title="Key: A">Reveal the answer</button>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="sec opts">
+        <span class="lab">Options</span>
+        <button class="tog" id="togNeg" aria-pressed="false"><span class="sw"></span>Negative scale factors</button>
+        <button class="tog" id="togSnap" aria-pressed="true"><span class="sw"></span>Snap when I let go</button>
+        <button class="tog" id="togFracs" aria-pressed="true" hidden><span class="sw"></span>Fractional scale factors</button>
+        <div class="row"><span class="lab">Input</span>
+          <div class="seg" role="group" aria-label="Input">
+            <button id="inMouse" aria-pressed="true">Mouse</button>
+            <button id="inTouch" aria-pressed="false">Touch</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="keys" id="keys"></div>
+    </section>
+
+    <section class="stage-wrap" id="stage" aria-label="Grid">
+      <svg id="svg" xmlns="http://www.w3.org/2000/svg">
+        <g id="gGrid"></g><g id="gRays"></g><g id="gShapes"></g><g id="gOver"></g>
+      </svg>
+      <div class="hint" id="hint" hidden><span id="hintText"></span></div>
+      <div class="zoom">
+        <button id="zOut" aria-label="Zoom out" title="Key: −">−</button>
+        <button id="zIn" aria-label="Zoom in" title="Key: +">+</button>
+        <button id="zFit" class="wide" title="Key: F">Fit</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const svg = $('svg'), stage = $('stage');
+const gGrid = $('gGrid'), gRays = $('gRays'), gShapes = $('gShapes'), gOver = $('gOver');
+const KEY = 'scalefactor.v1';
+const DEF = {mode:'enlarge', P:[[1,1],[4,1],[1,3]], k:1, t:[0,0], C:[-3,-1], centreOn:false, raysOn:false,
+  axes:false, labels:false, neg:false, snap:true, fracs:true, input:null};
+let S = Object.assign({}, DEF);
+try {
+  const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (s && Array.isArray(s.P) && s.P.length >= 3) S = Object.assign({}, DEF, s);
+} catch (e) {}
+if (!S.input) S.input = matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+let view = {u:40, ox:0, oy:0, W:0, H:0, ready:false};
+let rays = S.raysOn ? 0 : 0, rayAnim = null;
+let draw = null, hoverPt = null;
+let hoverBox = false, selected = false, drag = null, pinch = null, animId = 0;
+let dq = null, dRays = 0, dRayAnim = null, dRevealed = false, pinAnim = false;
+const hist = [];
+const pointers = new Map();
+
+/* ---------- maths helpers ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const near = (a, b, e = 1e-7) => Math.abs(a - b) < e;
+const img = () => S.P.map(p => [S.k * p[0] + S.t[0], S.k * p[1] + S.t[1]]);
+const identical = () => near(S.k, 1) && near(S.t[0], 0) && near(S.t[1], 0);
+const negOk = () => S.centreOn && S.neg;
+function syncT() { if (S.centreOn) S.t = [S.C[0] * (1 - S.k), S.C[1] * (1 - S.k)]; }
+function bbox(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  return {x0, y0, x1, y1};
+}
+function inPoly(p, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function centroid(poly) {
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const f = poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+    a += f; cx += (poly[j][0] + poly[i][0]) * f; cy += (poly[j][1] + poly[i][1]) * f;
+  }
+  if (Math.abs(a) < 1e-9) { const n = poly.length; return [poly.reduce((s, p) => s + p[0], 0) / n, poly.reduce((s, p) => s + p[1], 0) / n]; }
+  return [cx / (3 * a), cy / (3 * a)];
+}
+// scaling about a fixed point F, starting from (k0, t0)
+function scaleAbout(F, k0, t0, k) {
+  const r = k / k0;
+  S.k = k; S.t = [F[0] * (1 - r) + r * t0[0], F[1] * (1 - r) + r * t0[1]];
+  syncT();
+}
+function clampK(k) {
+  if (!negOk()) k = Math.max(k, 0.1);
+  else if (Math.abs(k) < 0.1) k = k < 0 ? -0.1 : 0.1;
+  return clamp(k, -12, 12);
+}
+const CANDS = (() => {
+  const s = new Set();
+  for (const q of [1, 2, 3, 4]) for (let p = -12 * q; p <= 12 * q; p++) if (p) s.add(+(p / q).toFixed(10));
+  return [...s].sort((a, b) => a - b);
+})();
+function snapK(k) {
+  let best = null;
+  for (const c of CANDS) { if (!negOk() && c < 0) continue; if (best === null || Math.abs(c - k) < Math.abs(best - k)) best = c; }
+  return best;
+}
+function ratio(k) {
+  for (const q of [1, 2, 3, 4, 5, 6, 8, 10]) { const p = Math.round(k * q); if (Math.abs(p / q - k) < 1e-6) return [p, q]; }
+  return null;
+}
+const minus = s => String(s).replace(/-/g, '−');
+function kText(k) {
+  const r = ratio(k);
+  if (!r) return minus((Math.round(k * 100) / 100).toString());
+  const [p, q] = r;
+  if (q === 1) return minus(p);
+  if (Math.abs(k) > 1 && [2, 4, 5, 8, 10].includes(q)) return minus(+k.toFixed(3));
+  return minus(`${p}/${q}`);
+}
+function kHTML(k) {
+  const r = ratio(k);
+  if (!r) return minus((Math.round(k * 100) / 100).toFixed(2));
+  const [p, q] = r;
+  if (q === 1) return minus(p);
+  if (Math.abs(k) > 1 && [2, 4, 5, 8, 10].includes(q)) return minus(+k.toFixed(3));
+  return `${p < 0 ? '<span class="neg">−</span>' : ''}<span class="frac"><span>${Math.abs(p)}</span><span class="fb"></span><span>${q}</span></span>`;
+}
+function parseK(str) {
+  const s = str.replace(/[−–]/g, '-').replace(/\s+/g, '').replace('½', '1/2').replace('⅓', '1/3').replace('¼', '1/4');
+  if (!s) return null;
+  let m = s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if (m) { const d = +m[2]; return d ? +m[1] / d : NaN; }
+  if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return +s;
+  return NaN;
+}
+const fmtPt = p => `(${minus(+p[0].toFixed(2))}, ${minus(+p[1].toFixed(2))})`;
+
+/* ---------- undo ---------- */
+const snapshot = () => JSON.stringify({P:S.P, k:S.k, t:S.t, C:S.C, centreOn:S.centreOn});
+function commit(before) {
+  if (before && before !== snapshot()) { hist.push(before); if (hist.length > 100) hist.shift(); }
+  rays = Math.min(rays, S.P.length);
+  save(); renderScene(); updatePanel();
+}
+function undo() {
+  if (draw) { removeLast(); return; }
+  const s = hist.pop(); if (!s) return;
+  Object.assign(S, JSON.parse(s));
+  rays = Math.min(rays, S.P.length);
+  save(); renderScene(); updatePanel();
+}
+
+/* ---------- view ---------- */
+const sx = x => view.ox + x * view.u, sy = y => view.oy - y * view.u;
+const wx = X => (X - view.ox) / view.u, wy = Y => (view.oy - Y) / view.u;
+const f1 = v => v.toFixed(1);
+const ptsAttr = pts => pts.map(p => f1(sx(p[0])) + ',' + f1(sy(p[1]))).join(' ');
+function resize() {
+  const r = stage.getBoundingClientRect();
+  const W = r.width, H = r.height;
+  if (!W || !H) return;
+  if (!view.ready) {
+    view.u = clamp(Math.round(Math.min(W, H) / 15), 24, 64);
+    view.ox = Math.round(W / 2); view.oy = Math.round(H / 2); view.ready = true;
+    view.W = W; view.H = H;
+    const b = bbox(sceneHints());
+    if (sx(b.x0) < 20 || sx(b.x1) > W - 20 || sy(b.y1) < 20 || sy(b.y0) > H - 20) fitView(true);
+  } else {
+    view.ox += (W - view.W) / 2; view.oy += (H - view.H) / 2;
+  }
+  view.W = W; view.H = H;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  if (S.mode === 'describe' && !dq) newQuestion();
+  renderAll();
+}
+function sceneHints() {
+  if (S.mode === 'describe' && dq) return dq.P.concat(dImg(), [dq.C]);
+  const pts = S.P.concat(img());
+  if (S.centreOn) pts.push(S.C);
+  return pts;
+}
+function fitView(quiet) {
+  const b = bbox(sceneHints());
+  const w = b.x1 - b.x0 + 4, h = b.y1 - b.y0 + 4;
+  view.u = clamp(Math.min(view.W / w, view.H / h), 10, 80);
+  view.ox = view.W / 2 - (b.x0 + b.x1) / 2 * view.u;
+  view.oy = view.H / 2 + (b.y0 + b.y1) / 2 * view.u;
+  if (!quiet) renderAll();
+}
+function zoomAt(X, Y, f) {
+  const x = wx(X), y = wy(Y);
+  view.u = clamp(view.u * f, 10, 120);
+  view.ox = X - x * view.u; view.oy = Y + y * view.u;
+  renderAll();
+}
+
+/* ---------- drawing the svg ---------- */
+function renderAll() { renderGrid(); renderScene(); }
+function renderGrid() {
+  const {W, H, u} = view;
+  const x0 = Math.floor(wx(0)), x1 = Math.ceil(wx(W)), y0 = Math.floor(wy(H)), y1 = Math.ceil(wy(0));
+  let d = '';
+  for (let x = x0; x <= x1; x++) d += `M${f1(sx(x))} 0V${H}`;
+  for (let y = y0; y <= y1; y++) d += `M0 ${f1(sy(y))}H${W}`;
+  let s = `<path d="${d}" class="grid"/>`;
+  if (S.axes) {
+    const X = sx(0), Y = sy(0);
+    s += `<path d="M0 ${f1(Y)}H${W}M${f1(X)} 0V${H}" class="axis"/>`;
+    const step = u >= 26 ? 1 : u >= 14 ? 2 : 5;
+    const Yl = clamp(Y + 17, 16, H - 6), Xl = clamp(X - 7, 22, W - 4);
+    for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) if (x) s += `<text class="tick" x="${f1(sx(x))}" y="${f1(Yl)}" text-anchor="middle">${minus(x)}</text>`;
+    for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) if (y) s += `<text class="tick" x="${f1(Xl)}" y="${f1(sy(y) + 4.5)}" text-anchor="end">${minus(y)}</text>`;
+    if (X > 0 && X < W && Y > 0 && Y < H) s += `<text class="tick" x="${f1(X - 7)}" y="${f1(Y + 17)}" text-anchor="end">0</text>`;
+    s += `<text class="axl" x="${W - 14}" y="${f1(clamp(Y - 9, 18, H - 8))}" text-anchor="end">x</text>`;
+    s += `<text class="axl" x="${f1(clamp(X + 10, 6, W - 16))}" y="20">y</text>`;
+  }
+  gGrid.innerHTML = s;
+}
+function rayLines(C, P, k, count, anim, through) {
+  let s = '';
+  for (let i = 0; i < count && i < P.length; i++) {
+    const dx = P[i][0] - C[0], dy = P[i][1] - C[1], L = Math.hypot(dx, dy);
+    if (L < 1e-9) continue;
+    const ext = 1.3 / L;
+    const s0 = through ? Math.min(0, k) - ext : k > 0 ? 0 : k - ext, s1 = Math.max(1, k) + ext;
+    const ax = sx(C[0] + s0 * dx), ay = sy(C[1] + s0 * dy), bx = sx(C[0] + s1 * dx), by = sy(C[1] + s1 * dy);
+    const len = Math.hypot(bx - ax, by - ay);
+    const grow = anim === 'all' || anim === i;
+    s += `<line x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}" class="ray${grow ? ' grow' : ''}" style="--len:${f1(len)}px;animation-delay:${anim === 'all' ? i * 160 : 0}ms"/>`;
+  }
+  return s;
+}
+function pin(C, cls = '') {
+  const X = f1(sx(C[0])), Y = f1(sy(C[1])), r = S.input === 'touch' ? 11 : 8;
+  return `<g class="pin ${cls}"><circle cx="${X}" cy="${Y}" r="${r + 7}" class="pin-halo"/><path d="M${X - r - 6} ${Y}H${+X + r + 6}M${X} ${Y - r - 6}V${+Y + r + 6}" class="pin-x"/><circle cx="${X}" cy="${Y}" r="${(r * 0.5).toFixed(1)}" class="pin-dot"/></g>`;
+}
+function vLabels(poly, prime, cls) {
+  const c = centroid(poly);
+  return poly.map((p, i) => {
+    let dx = sx(p[0]) - sx(c[0]), dy = sy(p[1]) - sy(c[1]);
+    const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const X = sx(p[0]) + dx * 17, Y = sy(p[1]) + dy * 17 + 6;
+    return `<text class="vlab ${cls}" x="${f1(X)}" y="${f1(Y)}" text-anchor="middle">${String.fromCharCode(65 + i)}${prime ? '′' : ''}</text>`;
+  }).join('');
+}
+const pad = () => S.input === 'touch' ? 16 : 10;
+function boxInfo() {
+  const I = img();
+  const pts = S.centreOn ? I.concat([S.C]) : I;
+  const b = bbox(pts);
+  const corners = [[b.x0, b.y0], [b.x1, b.y0], [b.x1, b.y1], [b.x0, b.y1]];
+  const sgn = [[-1, 1], [1, 1], [1, -1], [-1, -1]]; // screen direction of padding
+  const hs = [];
+  corners.forEach((c, i) => {
+    let F;
+    if (S.centreOn) { F = S.C; if (Math.hypot(c[0] - F[0], c[1] - F[1]) < 1e-6) return; }
+    else F = corners[(i + 2) % 4];
+    hs.push({c, F, X: sx(c[0]) + sgn[i][0] * pad(), Y: sy(c[1]) + sgn[i][1] * pad(), cur: i % 2 ? 'nwse-resize' : 'nesw-resize'});
+  });
+  return {b, hs, X0: sx(b.x0) - pad(), X1: sx(b.x1) + pad(), Y0: sy(b.y1) - pad(), Y1: sy(b.y0) + pad()};
+}
+const boxShown = () => S.mode === 'enlarge' && !draw && (selected || (S.input === 'mouse' && hoverBox) || (drag && drag.type === 'scale'));
+
+function renderScene() {
+  if (S.mode === 'describe') { renderDescribe(); return; }
+  let r = '', s = '', o = '';
+  if (draw) {
+    const pts = draw.pts;
+    if (pts.length) {
+      s += `<polyline points="${ptsAttr(pts)}" class="dline"/>`;
+      if (hoverPt) s += `<line x1="${f1(sx(pts[pts.length - 1][0]))}" y1="${f1(sy(pts[pts.length - 1][1]))}" x2="${f1(sx(hoverPt[0]))}" y2="${f1(sy(hoverPt[1]))}" class="dprev"/>`;
+      if (pts.length >= 3) s += `<circle cx="${f1(sx(pts[0][0]))}" cy="${f1(sy(pts[0][1]))}" r="12" class="dfirst"/>`;
+      pts.forEach(p => { s += `<circle cx="${f1(sx(p[0]))}" cy="${f1(sy(p[1]))}" r="5.5" class="ddot"/>`; });
+    }
+    if (hoverPt && S.input === 'mouse') s += `<circle cx="${f1(sx(hoverPt[0]))}" cy="${f1(sy(hoverPt[1]))}" r="6" class="dhover"/>`;
+    gRays.innerHTML = ''; gShapes.innerHTML = s; gOver.innerHTML = '';
+    return;
+  }
+  const I = img(), same = identical();
+  if (S.centreOn && S.raysOn) r = rayLines(S.C, S.P, S.k, rays, rayAnim);
+  rayAnim = null;
+  if (!same) s += `<polygon points="${ptsAttr(S.P)}" class="obj"/>`;
+  s += `<polygon points="${ptsAttr(I)}" class="img"/>`;
+  const vr = S.input === 'touch' ? 6.5 : 4.5;
+  S.P.forEach(p => { s += `<circle cx="${f1(sx(p[0]))}" cy="${f1(sy(p[1]))}" r="${vr}" class="vtx"/>`; });
+  if (S.labels) { s += vLabels(S.P, false, ''); if (!same) s += vLabels(I, true, 'i'); }
+  if (S.centreOn) s += pin(S.C);
+  if (boxShown()) {
+    const B = boxInfo(), hr = S.input === 'touch' ? 11 : 6.5;
+    o += `<rect x="${f1(B.X0)}" y="${f1(B.Y0)}" width="${f1(B.X1 - B.X0)}" height="${f1(B.Y1 - B.Y0)}" class="box"/>`;
+    B.hs.forEach(h => {
+      o += S.input === 'touch'
+        ? `<circle cx="${f1(h.X)}" cy="${f1(h.Y)}" r="${hr}" class="hdl"/>`
+        : `<rect x="${f1(h.X - hr)}" y="${f1(h.Y - hr)}" width="${2 * hr}" height="${2 * hr}" rx="2" class="hdl"/>`;
+    });
+    if (drag && drag.type === 'scale') {
+      const txt = 'SF ' + kText(S.k), w = txt.length * 9 + 20;
+      let X = drag.X + 18, Y = drag.Y - 40;
+      X = clamp(X, 6, view.W - w - 6); Y = clamp(Y, 6, view.H - 36);
+      o += `<g class="tag"><rect x="${f1(X)}" y="${f1(Y)}" width="${w}" height="30" rx="15"/><text x="${f1(X + w / 2)}" y="${f1(Y + 20)}" text-anchor="middle">${txt}</text></g>`;
+    }
+  }
+  gRays.innerHTML = r; gShapes.innerHTML = s; gOver.innerHTML = o;
+}
+
+/* ---------- describe mode ---------- */
+const dImg = () => dq.P.map(p => [dq.C[0] + dq.k * (p[0] - dq.C[0]), dq.C[1] + dq.k * (p[1] - dq.C[1])]);
+function renderDescribe() {
+  if (!dq) { gRays.innerHTML = gShapes.innerHTML = gOver.innerHTML = ''; return; }
+  const I = dImg();
+  gRays.innerHTML = rayLines(dq.C, dq.P, dq.k, dRays, dRayAnim, true); dRayAnim = null;
+  const fs = clamp(view.u * 0.85, 15, 40);
+  const lab = (poly, t) => { const c = centroid(poly); return `<text class="slab" x="${f1(sx(c[0]))}" y="${f1(sy(c[1]) + fs * 0.36)}" font-size="${f1(fs)}" text-anchor="middle">${t}</text>`; };
+  let s = `<polygon points="${ptsAttr(dq.P)}" class="shA"/><polygon points="${ptsAttr(I)}" class="shB"/>` + lab(dq.P, 'A') + lab(I, 'B');
+  if (dRevealed) s += pin(dq.C, pinAnim ? 'pop' : '');
+  pinAnim = false;
+  gShapes.innerHTML = s; gOver.innerHTML = '';
+}
+const TPL = [
+  [[0,0],[2,0],[0,2]], [[0,0],[3,0],[1,2]], [[0,0],[2,0],[2,1],[0,1]], [[0,0],[2,0],[2,1],[1,1],[1,2],[0,2]],
+  [[0,0],[3,0],[2,1],[1,1]], [[0,0],[1,0],[1,1],[2,1],[2,2],[0,2]], [[0,0],[2,0],[3,2],[1,2]], [[0,0],[3,0],[0,1]]
+];
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function tplShape() {
+  let pts = pick(TPL).map(p => p.slice());
+  const rot = rint(0, 3);
+  for (let i = 0; i < rot; i++) pts = pts.map(([x, y]) => [-y, x]);
+  if (Math.random() < 0.5) pts = pts.map(([x, y]) => [-x, y]);
+  const b = bbox(pts);
+  return pts.map(([x, y]) => [x - b.x0, y - b.y0]);
+}
+function genQuestion() {
+  const ks = [2, 2, 3];
+  if (S.fracs) ks.push(0.5, 0.5, 1 / 3, 1.5);
+  if (S.neg) ks.push(-1, -2, ...(S.fracs ? [-0.5] : []));
+  for (let tries = 0; tries < 4; tries++) {
+    const bx0 = Math.ceil(wx(0)) + 1, bx1 = Math.floor(wx(view.W)) - 1, by0 = Math.ceil(wy(view.H)) + 1, by1 = Math.floor(wy(0)) - 1;
+    for (let a = 0; a < 1500; a++) {
+      const k = pick(ks);
+      const m = Math.abs(k) < 1 ? Math.round(1 / Math.abs(k)) : (k === 1.5 ? 2 : 1);
+      const base = tplShape().map(([x, y]) => [x * m, y * m]);
+      const C = [rint(bx0, bx1), rint(by0, by1)];
+      const d = [m * rint(-Math.ceil(7 / m), Math.ceil(7 / m)), m * rint(-Math.ceil(7 / m), Math.ceil(7 / m))];
+      const P = base.map(([x, y]) => [C[0] + d[0] + x, C[1] + d[1] + y]);
+      const I = P.map(([x, y]) => [C[0] + k * (x - C[0]), C[1] + k * (y - C[1])]);
+      const all = P.concat(I);
+      if (all.some(([x, y]) => x < bx0 || x > bx1 || y < by0 || y > by1)) continue;
+      if (I.some(([x, y]) => !near(x, Math.round(x)) || !near(y, Math.round(y)))) continue;
+      const bp = bbox(P), bi = bbox(I);
+      if (C[0] >= bp.x0 && C[0] <= bp.x1 && C[1] >= bp.y0 && C[1] <= bp.y1) continue;
+      if (C[0] >= bi.x0 && C[0] <= bi.x1 && C[1] >= bi.y0 && C[1] <= bi.y1) continue;
+      const overlap = bp.x0 < bi.x1 && bi.x0 < bp.x1 && bp.y0 < bi.y1 && bi.y0 < bp.y1;
+      if (overlap && a < 1200) continue;
+      return {P, k, C};
+    }
+    zoomAt(view.W / 2, view.H / 2, 0.8);
+  }
+  return null;
+}
+function newQuestion() {
+  const q = genQuestion();
+  if (!q) { $('qErr').textContent = 'There was no room for a question. Zoom out and try again.'; return; }
+  $('qErr').textContent = '';
+  dq = q; dRays = 0; dRevealed = false;
+  renderScene(); updatePanel();
+}
+function useMine() {
+  if (!S.centreOn || near(S.k, 1)) { $('qErr').textContent = 'Turn on the centre and enlarge your shape in Enlarge mode first.'; return; }
+  $('qErr').textContent = '';
+  dq = {P: S.P.map(p => p.slice()), k: S.k, C: S.C.slice()};
+  dRays = 0; dRevealed = false;
+  fitView(true); renderAll(); updatePanel();
+}
+function swapQ() { if (!dq) return; dq = {P: dImg(), k: 1 / dq.k, C: dq.C.slice()}; dRays = 0; dRevealed = false; renderScene(); updatePanel(); }
+function toggleReveal() { if (!dq) return; dRevealed = !dRevealed; pinAnim = dRevealed; renderScene(); updatePanel(); }
+
+/* ---------- animation ---------- */
+function animate(step, done, ms = 320) {
+  const id = ++animId, t0 = performance.now();
+  const ease = x => 1 - Math.pow(1 - x, 3);
+  const f = now => {
+    if (id !== animId) return;
+    const x = Math.min(1, (now - t0) / ms);
+    step(ease(x)); renderScene(); updatePanel();
+    if (x < 1) requestAnimationFrame(f); else if (done) done();
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { step(1); if (done) done(); else { renderScene(); updatePanel(); } return; }
+  requestAnimationFrame(f);
+}
+function animateK(F, k0, t0, from, to, done) {
+  animate(e => scaleAbout(F, k0, t0, e === 1 ? to : from + (to - from) * e), done);
+}
+function applyK(target) {
+  const F = S.centreOn ? S.C.slice() : (b => [b.x0, b.y0])(bbox(img()));
+  const before = snapshot();
+  animateK(F, S.k, S.t.slice(), S.k, target, () => commit(before));
+}
+function applyTyped() {
+  const v = parseK($('sfIn').value), err = $('sfErr');
+  const bad = msg => { err.textContent = msg; $('sfIn').classList.add('bad'); };
+  if (v === null) return;
+  if (!isFinite(v) || isNaN(v)) return bad('Type a number such as 3, 1.5 or 1/2.');
+  if (v === 0) return bad('A scale factor of 0 would shrink the shape to a point.');
+  if (v < 0 && !negOk()) return bad(S.centreOn ? 'Turn on negative scale factors in the options first.' : 'Negative scale factors need a centre of enlargement.');
+  if (Math.abs(v) > 12) return bad('Keep the scale factor between −12 and 12.');
+  if (Math.abs(v) < 0.1) return bad('That is too small to see. Try 1/10 or more.');
+  err.textContent = ''; $('sfIn').classList.remove('bad');
+  $('sfIn').blur(); // so the keyboard shortcuts work straight away
+  applyK(v);
+}
+function resetImage() {
+  const before = snapshot(), k0 = S.k, t0 = S.t.slice();
+  if (S.centreOn) { applyK(1); return; }
+  animate(e => { S.k = k0 + (1 - k0) * e; S.t = [t0[0] * (1 - e), t0[1] * (1 - e)]; if (e === 1) { S.k = 1; S.t = [0, 0]; } }, () => commit(before));
+}
+
+/* ---------- pointer input ---------- */
+const pt = e => { const r = svg.getBoundingClientRect(); return {X: e.clientX - r.left, Y: e.clientY - r.top}; };
+function hit(X, Y) {
+  const R = S.input === 'touch' ? 26 : 12;
+  const cands = [];
+  if (S.input === 'mouse' || selected) for (const h of boxInfo().hs) cands.push({type:'handle', h, d: Math.hypot(h.X - X, h.Y - Y), lim: R});
+  if (S.centreOn) cands.push({type:'centre', d: Math.hypot(sx(S.C[0]) - X, sy(S.C[1]) - Y), lim: R + 2});
+  S.P.forEach((p, i) => cands.push({type:'vertex', i, d: Math.hypot(sx(p[0]) - X, sy(p[1]) - Y), lim: R - 1}));
+  const ok = cands.filter(c => c.d <= c.lim).sort((a, b) => a.d - b.d);
+  if (ok.length) return ok[0];
+  const w = [wx(X), wy(Y)];
+  if (inPoly(w, img())) return {type:'image'};
+  if (inPoly(w, S.P)) return {type:'object'};
+  return {type:'empty'};
+}
+function setCursor(X, Y) {
+  if (S.mode === 'describe') { svg.style.cursor = drag ? 'grabbing' : 'grab'; return; }
+  if (draw) { svg.style.cursor = 'crosshair'; return; }
+  if (drag) return;
+  const h = hit(X, Y);
+  svg.style.cursor = h.type === 'handle' ? h.h.cur : h.type === 'centre' || h.type === 'vertex' ? 'grab' : h.type === 'image' || h.type === 'object' ? 'move' : 'default';
+}
+svg.addEventListener('pointerdown', e => {
+  if (e.button !== undefined && e.button > 0) return;
+  try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+  pointers.set(e.pointerId, pt(e));
+  if (pointers.size === 2) {
+    if (drag && drag.before) commit(drag.before);
+    drag = null;
+    const [a, b] = [...pointers.values()];
+    pinch = {d: Math.hypot(a.X - b.X, a.Y - b.Y) || 1, mx: (a.X + b.X) / 2, my: (a.Y + b.Y) / 2, u: view.u, ox: view.ox, oy: view.oy};
+    return;
+  }
+  if (pointers.size > 2) return;
+  const {X, Y} = pt(e), w = [wx(X), wy(Y)];
+  if (draw) { drawClick(X, Y); return; }
+  if (S.mode === 'describe') { drag = {type:'pan', X, Y, ox:view.ox, oy:view.oy}; setCursor(); return; }
+  animId++; // stop any running animation where it is
+  const h = hit(X, Y), before = snapshot();
+  const P0 = S.P.map(p => p.slice()), t0 = S.t.slice();
+  if (h.type === 'handle') {
+    selected = true;
+    drag = {type:'scale', F:h.h.F.slice(), c:h.h.c.slice(), k0:S.k, t0, off:[w[0] - h.h.c[0], w[1] - h.h.c[1]], before, X, Y};
+  } else if (h.type === 'centre') drag = {type:'centre', before};
+  else if (h.type === 'vertex') drag = {type:'vertex', i:h.i, before};
+  else if (h.type === 'image') {
+    selected = true;
+    if (identical()) drag = {type:'object', before, w0:w, P0, t0};
+    else if (S.centreOn) drag = {type:'imageC', before, w0:w, P0};
+    else { const b = bbox(img()); drag = {type:'image', before, w0:w, t0, min0:[b.x0, b.y0]}; }
+  } else if (h.type === 'object') { selected = true; drag = {type:'objectOnly', before, w0:w, P0, t0}; }
+  else { selected = false; drag = {type:'pan', X, Y, ox:view.ox, oy:view.oy}; }
+  if (h.type === 'centre' || h.type === 'vertex') svg.style.cursor = 'grabbing';
+  renderScene();
+});
+svg.addEventListener('pointermove', e => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, pt(e));
+  if (pinch) {
+    if (pointers.size < 2) return;
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.X - b.X, a.Y - b.Y), mx = (a.X + b.X) / 2, my = (a.Y + b.Y) / 2;
+    const u = clamp(pinch.u * d / pinch.d, 10, 120);
+    const x0 = (pinch.mx - pinch.ox) / pinch.u, y0 = (pinch.oy - pinch.my) / pinch.u;
+    view.u = u; view.ox = mx - x0 * u; view.oy = my + y0 * u;
+    renderAll(); return;
+  }
+  const {X, Y} = pt(e), w = [wx(X), wy(Y)];
+  if (draw) { hoverPt = [Math.round(w[0]), Math.round(w[1])]; renderScene(); setCursor(); return; }
+  if (!drag) {
+    if (S.mode === 'enlarge' && S.input === 'mouse') {
+      const B = boxInfo(), I = img();
+      const inBox = X >= B.X0 - 14 && X <= B.X1 + 14 && Y >= B.Y0 - 14 && Y <= B.Y1 + 14;
+      const nh = inPoly(w, I) || inBox;
+      if (nh !== hoverBox) { hoverBox = nh; renderScene(); }
+    }
+    setCursor(X, Y); return;
+  }
+  const d = drag, rnd = v => [Math.round(v[0]), Math.round(v[1])];
+  switch (d.type) {
+    case 'pan': view.ox = d.ox + X - d.X; view.oy = d.oy + Y - d.Y; renderAll(); return;
+    case 'scale': {
+      const vx = d.c[0] - d.F[0], vy = d.c[1] - d.F[1], L2 = vx * vx + vy * vy;
+      const px = w[0] - d.off[0] - d.F[0], py = w[1] - d.off[1] - d.F[1];
+      scaleAbout(d.F, d.k0, d.t0, clampK(d.k0 * (px * vx + py * vy) / L2));
+      d.X = X; d.Y = Y; break;
+    }
+    case 'centre': S.C = rnd(w); syncT(); break;
+    case 'vertex': {
+      const g = rnd(w);
+      if (!S.P.some((p, j) => j !== d.i && p[0] === g[0] && p[1] === g[1])) S.P[d.i] = g;
+      break;
+    }
+    case 'object': case 'objectOnly': {
+      const m = rnd([w[0] - d.w0[0], w[1] - d.w0[1]]);
+      S.P = d.P0.map(p => [p[0] + m[0], p[1] + m[1]]);
+      if (d.type === 'objectOnly' && !S.centreOn) S.t = [d.t0[0] - S.k * m[0], d.t0[1] - S.k * m[1]];
+      break;
+    }
+    case 'imageC': {
+      const m = rnd([(w[0] - d.w0[0]) / S.k, (w[1] - d.w0[1]) / S.k]);
+      S.P = d.P0.map(p => [p[0] + m[0], p[1] + m[1]]);
+      break;
+    }
+    case 'image': {
+      const nm = rnd([d.min0[0] + w[0] - d.w0[0], d.min0[1] + w[1] - d.w0[1]]);
+      S.t = [d.t0[0] + nm[0] - d.min0[0], d.t0[1] + nm[1] - d.min0[1]];
+      break;
+    }
+  }
+  renderScene(); updatePanel();
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pinch) { if (pointers.size < 2) pinch = null; return; }
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.type === 'scale' && S.snap) {
+    const target = snapK(S.k);
+    if (!near(target, S.k, 1e-9)) { animateK(d.F, d.k0, d.t0, S.k, target, () => commit(d.before)); return; }
+  }
+  if (d.type === 'pan') { renderScene(); setCursor(); return; }
+  commit(d.before);
+  const p = pt(e); setCursor(p.X, p.Y);
+}
+svg.addEventListener('pointerup', endPointer);
+svg.addEventListener('pointercancel', endPointer);
+svg.addEventListener('pointerleave', () => { if (!drag && hoverBox && !draw) { hoverBox = false; renderScene(); } if (draw && hoverPt && S.input === 'mouse') { hoverPt = null; renderScene(); } });
+svg.addEventListener('dblclick', e => {
+  if (draw || S.mode !== 'enlarge') return;
+  const {X, Y} = pt(e), h = hit(X, Y);
+  if (h.type === 'vertex' && S.P.length > 3) { const before = snapshot(); S.P.splice(h.i, 1); commit(before); }
+});
+svg.addEventListener('wheel', e => { e.preventDefault(); const {X, Y} = pt(e); zoomAt(X, Y, Math.exp(-e.deltaY * 0.0015)); }, {passive:false});
+
+/* ---------- drawing a new shape ---------- */
+function startDraw() {
+  if (S.mode !== 'enlarge') setMode('enlarge');
+  draw = {pts: [], before: snapshot()}; selected = false; hoverBox = false; hoverPt = null;
+  renderScene(); updatePanel(); setCursor();
+}
+function drawClick(X, Y) {
+  const g = [Math.round(wx(X)), Math.round(wy(Y))], pts = draw.pts;
+  if (pts.length >= 3 && g[0] === pts[0][0] && g[1] === pts[0][1]) { finishDraw(); return; }
+  if (pts.some(p => p[0] === g[0] && p[1] === g[1])) return;
+  pts.push(g); hoverPt = g; renderScene(); updatePanel();
+}
+function removeLast() { if (draw && draw.pts.length) { draw.pts.pop(); renderScene(); updatePanel(); } }
+function finishDraw() {
+  if (!draw || draw.pts.length < 3) return;
+  S.P = draw.pts; S.k = 1; S.t = [0, 0]; syncT();
+  const before = draw.before; draw = null; rays = 0; S.raysOn = false; selected = S.input === 'touch';
+  commit(before);
+}
+function cancelDraw() { draw = null; renderScene(); updatePanel(); }
+
+/* ---------- switches ---------- */
+function setMode(m) {
+  if (S.mode === m) return;
+  S.mode = m; draw = null; selected = false; hoverBox = false;
+  if (m === 'describe' && !dq) newQuestion();
+  save(); renderAll(); updatePanel(); setCursor();
+}
+function toggleCentre() {
+  if (S.mode !== 'enlarge' || draw) return;
+  const before = snapshot();
+  S.centreOn = !S.centreOn;
+  if (S.centreOn) {
+    let C = S.C;
+    if (!near(S.k, 1)) C = [Math.round(S.t[0] / (1 - S.k)), Math.round(S.t[1] / (1 - S.k))];
+    const b = bbox(S.P.concat(img()));
+    const inside = C[0] >= b.x0 && C[0] <= b.x1 && C[1] >= b.y0 && C[1] <= b.y1 && near(S.k, 1);
+    const off = sx(C[0]) < 20 || sx(C[0]) > view.W - 20 || sy(C[1]) < 20 || sy(C[1]) > view.H - 20;
+    if (inside || off) C = [Math.round(b.x0) - 3, Math.round(b.y0) - 2];
+    S.C = C; syncT();
+  } else { S.raysOn = false; rays = 0; if (S.k < 0) { /* keep the image where it is */ } }
+  commit(before);
+}
+function setRaysOn(on) {
+  if (S.mode === 'describe') { dRays = on ? Math.max(1, dRays) : 0; if (on) dRayAnim = 0; renderScene(); updatePanel(); return; }
+  if (!S.centreOn) return;
+  S.raysOn = on; rays = on ? 1 : 0; if (on) rayAnim = 0;
+  save(); renderScene(); updatePanel();
+}
+function nextRay() {
+  if (S.mode === 'describe') {
+    if (!dq) return;
+    if (dRays >= dq.P.length) dRays = 0; else { dRays++; dRayAnim = dRays - 1; }
+    renderScene(); updatePanel(); return;
+  }
+  if (!S.centreOn || draw) return;
+  if (!S.raysOn) { setRaysOn(true); return; }
+  if (rays >= S.P.length) rays = 0; else { rays++; rayAnim = rays - 1; }
+  renderScene(); updatePanel();
+}
+function allRays() {
+  if (S.mode === 'describe') { if (dq) { dRays = dq.P.length; dRayAnim = 'all'; renderScene(); updatePanel(); } return; }
+  if (!S.centreOn || draw) return;
+  S.raysOn = true; rays = S.P.length; rayAnim = 'all'; save(); renderScene(); updatePanel();
+}
+function toggleAxes() { S.axes = !S.axes; save(); renderAll(); updatePanel(); }
+function toggleLabels() { S.labels = !S.labels; save(); renderScene(); updatePanel(); }
+function setInput(m) { S.input = m; selected = false; hoverBox = false; save(); renderScene(); updatePanel(); }
+
+/* ---------- the panel ---------- */
+const pressed = (id, v) => $(id).setAttribute('aria-pressed', v ? 'true' : 'false');
+function updatePanel() {
+  const E = S.mode === 'enlarge';
+  document.body.classList.toggle('touch', S.input === 'touch');
+  pressed('modeE', E); pressed('modeD', !E);
+  pressed('togCentre', S.centreOn); $('togCentre').hidden = !E; $('togCentre').disabled = !!draw;
+  pressed('togRays', E ? S.centreOn && S.raysOn : dRays > 0); $('togRays').disabled = E && (!S.centreOn || !!draw);
+  pressed('togAxes', S.axes); pressed('togLabels', S.labels); $('togLabels').hidden = !E;
+  pressed('togNeg', S.neg); pressed('togSnap', S.snap); pressed('togFracs', S.fracs);
+  $('togSnap').hidden = !E; $('togFracs').hidden = E;
+  pressed('inMouse', S.input === 'mouse'); pressed('inTouch', S.input === 'touch');
+
+  $('secSF').hidden = !E || !!draw; $('secShape').hidden = !E || !!draw; $('secDraw').hidden = !E || !draw;
+  $('secQ').hidden = E; $('secAns').hidden = E;
+  $('secQ').style.order = E ? '' : '-3'; $('secRays').style.order = E ? '' : '-2'; $('secAns').style.order = E ? '' : '-1';
+  const raysVisible = E ? S.centreOn && !draw : !!dq;
+  $('secRays').hidden = !raysVisible;
+  const hint = $('hint');
+  if (E && draw) {
+    const n = draw.pts.length, tap = S.input === 'touch' ? 'Tap' : 'Click';
+    $('hintText').textContent = n < 3 ? `${tap} grid points to plot the corners of your shape.` : `${tap} the first point again (or press Finish) to close the shape.`;
+    hint.hidden = false;
+    $('drawInfo').textContent = n ? `${n} point${n === 1 ? '' : 's'} plotted.` : 'No points yet.';
+    $('drawDone').disabled = n < 3; $('drawBack').disabled = !n;
+  } else hint.hidden = true;
+
+  if (E) {
+    const sfEl = $('sfOut'), live = !ratio(S.k);
+    sfEl.innerHTML = kHTML(S.k); sfEl.classList.toggle('live', live);
+    const a = Math.abs(S.k), kt = kText(a);
+    let says = near(S.k, 1) ? 'Same size as the original' : a > 1 ? `Bigger: every length × ${kt}` : a < 1 ? `Smaller: every length × ${kt}` : 'Same size';
+    if (S.k < 0) says += ', through the centre';
+    $('says').textContent = live ? 'Let go to snap' : says;
+    if (!S.snap && live) $('says').textContent = 'Every length × ' + kText(a);
+    const chips = negOk() ? ['1/3', '1/2', '2', '3', '-1', '-2'] : ['1/3', '1/2', '2', '3'];
+    const ch = $('chips');
+    if (ch.dataset.k !== chips.join()) {
+      ch.dataset.k = chips.join();
+      ch.innerHTML = chips.map(c => `<button class="chip" data-v="${c}">${minus(c)}</button>`).join('');
+    }
+    $('resetSize').disabled = identical(); $('undoBtn').disabled = !hist.length;
+    const ci = $('centreInfo');
+    ci.hidden = !(S.centreOn && S.axes);
+    ci.innerHTML = `Centre of enlargement <b>${fmtPt(S.C)}</b>`;
+    if (S.centreOn) $('rayCount').textContent = S.raysOn ? `${rays} of ${S.P.length}` : 'hidden';
+    $('rayHide').disabled = !(S.raysOn && rays);
+  } else {
+    $('rayCount').textContent = dq ? `${dRays} of ${dq.P.length}` : '';
+    $('rayHide').disabled = !dRays;
+    const ab = $('ansBox'), blank = '<span class="blank"></span>';
+    const html = dq ? `<div class="ansrow"><span>Transformation</span><b class="word">${dRevealed ? 'Enlargement' : blank}</b></div>
+      <div class="ansrow"><span>Scale factor</span><b>${dRevealed ? kHTML(dq.k) : blank}</b></div>
+      <div class="ansrow"><span>Centre</span><b>${dRevealed ? (S.axes ? fmtPt(dq.C) : '<span style="font-size:17px;color:var(--signal)">marked in red</span>') : blank}</b></div>` : '';
+    const key = html;
+    if (ab.dataset.h !== key) { ab.dataset.h = key; ab.innerHTML = html; if (dRevealed) ab.classList.remove('pop'), void ab.offsetWidth, ab.classList.add('pop'); }
+    $('revealBtn').textContent = dRevealed ? 'Hide the answer' : 'Reveal the answer';
+    $('revealBtn').disabled = !dq;
+  }
+  $('keys').innerHTML = E
+    ? '<b>N</b> new shape · <b>C</b> centre · <b>R</b> next ray · <b>X</b> axes · <b>L</b> labels · <b>F</b> fit · <b>Ctrl+Z</b> undo · double-click a corner to remove it'
+    : '<b>N</b> new question · <b>R</b> next ray · <b>A</b> answer · <b>X</b> axes · <b>F</b> fit · drag to move the grid';
+}
+
+/* ---------- buttons ---------- */
+$('modeE').onclick = () => setMode('enlarge');
+$('modeD').onclick = () => setMode('describe');
+$('togCentre').onclick = toggleCentre;
+$('togRays').onclick = () => setRaysOn(S.mode === 'describe' ? !(dRays > 0) : !S.raysOn);
+$('togAxes').onclick = toggleAxes;
+$('togLabels').onclick = toggleLabels;
+$('togNeg').onclick = () => {
+  S.neg = !S.neg;
+  if (!S.neg && S.k < 0) { const before = snapshot(); S.k = Math.abs(S.k); syncT(); commit(before); }
+  save(); updatePanel();
+};
+$('togSnap').onclick = () => { S.snap = !S.snap; save(); updatePanel(); };
+$('togFracs').onclick = () => { S.fracs = !S.fracs; save(); updatePanel(); };
+$('inMouse').onclick = () => setInput('mouse');
+$('inTouch').onclick = () => setInput('touch');
+$('sfGo').onclick = applyTyped;
+$('sfIn').addEventListener('input', () => { $('sfErr').textContent = ''; $('sfIn').classList.remove('bad'); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { $('sfIn').value = minus(b.dataset.v); applyTyped(); } });
+$('newShape').onclick = startDraw;
+$('resetSize').onclick = resetImage;
+$('undoBtn').onclick = undo;
+$('drawDone').onclick = finishDraw;
+$('drawBack').onclick = removeLast;
+$('drawCancel').onclick = cancelDraw;
+$('rayNext').onclick = nextRay;
+$('rayAll').onclick = allRays;
+$('rayHide').onclick = () => setRaysOn(false);
+$('newQ').onclick = newQuestion;
+$('swapQ').onclick = swapQ;
+$('useMine').onclick = useMine;
+$('revealBtn').onclick = toggleReveal;
+$('zIn').onclick = () => zoomAt(view.W / 2, view.H / 2, 1.2);
+$('zOut').onclick = () => zoomAt(view.W / 2, view.H / 2, 1 / 1.2);
+$('zFit').onclick = () => fitView();
+
+const fsBtn = $('fsBtn');
+if (document.fullscreenEnabled) {
+  fsBtn.hidden = false;
+  fsBtn.onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+  document.addEventListener('fullscreenchange', () => { fsBtn.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') { e.preventDefault(); applyTyped(); } return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (draw) {
+    if (e.key === 'Enter') finishDraw();
+    else if (e.key === 'Escape') cancelDraw();
+    else if (e.key === 'Backspace') { e.preventDefault(); removeLast(); }
+    return;
+  }
+  switch (e.key.toLowerCase()) {
+    case '1': setMode('enlarge'); break;
+    case '2': setMode('describe'); break;
+    case 'n': S.mode === 'describe' ? newQuestion() : startDraw(); break;
+    case 'c': toggleCentre(); break;
+    case 'r': e.shiftKey ? allRays() : nextRay(); break;
+    case 'x': toggleAxes(); break;
+    case 'l': if (S.mode === 'enlarge') toggleLabels(); break;
+    case 'a': if (S.mode === 'describe') toggleReveal(); break;
+    case 'f': fitView(); break;
+    case '+': case '=': zoomAt(view.W / 2, view.H / 2, 1.2); break;
+    case '-': case '_': zoomAt(view.W / 2, view.H / 2, 1 / 1.2); break;
+    case 'escape': selected = false; renderScene(); break;
+    default: return;
+  }
+});
+
+const ro = new ResizeObserver(resize);
+ro.observe(stage);
+syncT(); updatePanel();
+}
+</script>
+</body>
+</html>
