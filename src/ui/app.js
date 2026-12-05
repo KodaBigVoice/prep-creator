@@ -256,10 +256,11 @@ function doPrint(kind = printMode()) {
   savePrep(true); renderToolbar();
   const t = document.title;
   const restore = () => { document.body.classList.remove('printing-answers', 'printing-both'); document.title = t; window.removeEventListener('afterprint', restore); };
-  if (kind === 'q') { document.title = ctx.prep.name; window.print(); document.title = t; return; }
+  // file names: the whole thing has no suffix; only one half gets (questions only) / (answers only)
+  if (kind === 'q') { document.title = `${ctx.prep.name} (questions only)`; window.print(); document.title = t; return; }
   $('#print-answers').innerHTML = buildAnswerPages(ctx.prep, ctx.katex, ctx.layout).join('');
   document.body.classList.add(kind === 'a' ? 'printing-answers' : 'printing-both');
-  document.title = kind === 'a' ? `${ctx.prep.name} – Answers` : ctx.prep.name;
+  document.title = kind === 'a' ? `${ctx.prep.name} (answers only)` : ctx.prep.name;
   window.addEventListener('afterprint', restore);
   window.print();
 }
@@ -288,7 +289,7 @@ async function doDownload(kind = downloadMode()) {
     if (kind !== 'a') sheets.push(...buildLayout(prep, ctx.layout, ctx.katex).pages);
     if (kind !== 'q') sheets.push(...buildAnswerPages(prep, ctx.katex, ctx.layout));
     const imgs = await renderSheets(sheets, (i, n) => { t.textContent = `Making the PDF… page ${Math.min(i + 1, n)} of ${n}`; });
-    const name = kind === 'a' ? `${safe} - Answers` : kind === 'both' ? `${safe} - with answers` : safe;
+    const name = kind === 'a' ? `${safe} (answers only)` : kind === 'q' ? `${safe} (questions only)` : safe;
     saveBlob(buildPdf(imgs, name), `${name}.pdf`);
     t.textContent = `Downloaded ${name}.pdf`;
   } catch (e) { console.error(e); t.textContent = 'Could not make the PDF: ' + e.message; }
